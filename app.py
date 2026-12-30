@@ -88,8 +88,17 @@ if "BookVerse" not in st.session_state:
 if "history" not in st.session_state:
     st.session_state.history = []
 
-USERNAME = st.secrets.get("lms_username", os.getenv("LMS_USERNAME", ""))
-PASSWORD = st.secrets.get("lms_password", os.getenv("LMS_PASSWORD", ""))
+# Streamlit Community Cloud secrets are optional for this portfolio demo.
+# When credentials are configured, the app requires admin login. Otherwise,
+# it runs in per-session demo mode; changes are temporary and isolated.
+try:
+    _secrets = st.secrets
+except Exception:
+    _secrets = {}
+
+USERNAME = _secrets.get("lms_username", os.getenv("LMS_USERNAME", ""))
+PASSWORD = _secrets.get("lms_password", os.getenv("LMS_PASSWORD", ""))
+DEMO_MODE = not (USERNAME and PASSWORD)
 
 
 # ------------------------------
@@ -145,12 +154,18 @@ def show_metrics():
 # ------------------------------
 def main_menu():
     BV = st.session_state.BookVerse
+    if DEMO_MODE:
+        st.info(
+            "Demo mode: no administrator credentials are configured. "
+            "You can explore all features; changes are temporary to this "
+            "browser session and are not stored in a shared database."
+        )
 
     # Sidebar
     with st.sidebar:
         st.markdown("## 📚 BookVerse LMS")
         st.markdown("---")
-        menu = st.selectbox("📂 Navigate", [
+        menu_options = [
             "🏠 Dashboard",
             "📖 View Books",
             "➕ Add a Book",
@@ -159,8 +174,10 @@ def main_menu():
             "📥 Return a Book",
             "📘 Issued Books",
             "📋 Transaction History",
-            "🚪 Logout"
-        ])
+        ]
+        if not DEMO_MODE:
+            menu_options.append("🚪 Logout")
+        menu = st.selectbox("📂 Navigate", menu_options)
         st.markdown("---")
         st.markdown(f"👤 **Admin:** LMS_Admin")
         st.markdown(f"📚 **Total Books:** {len(BV)}")
@@ -310,7 +327,9 @@ def main_menu():
 # ------------------------------
 # RUN APP
 # ------------------------------
-if not st.session_state.logged_in:
+if DEMO_MODE:
+    main_menu()
+elif not st.session_state.logged_in:
     login_page()
 else:
     main_menu()
