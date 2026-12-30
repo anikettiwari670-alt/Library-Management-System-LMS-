@@ -1,3 +1,4 @@
+import os
 import streamlit as st
 
 # ------------------------------
@@ -87,14 +88,19 @@ if "BookVerse" not in st.session_state:
 if "history" not in st.session_state:
     st.session_state.history = []
 
-USERNAME = "LMS_Admin$321"
-PASSWORD = "BookVerse@Admin"
+USERNAME = st.secrets.get("lms_username", os.getenv("LMS_USERNAME", ""))
+PASSWORD = st.secrets.get("lms_password", os.getenv("LMS_PASSWORD", ""))
 
 
 # ------------------------------
 # LOGIN PAGE
 # ------------------------------
 def login_page():
+    if not USERNAME or not PASSWORD:
+        st.error("Administrator credentials are not configured.")
+        st.info("Set LMS_USERNAME and LMS_PASSWORD environment variables, or add lms_username and lms_password to Streamlit secrets.")
+        return
+
     st.markdown("<br><br>", unsafe_allow_html=True)
     col1, col2, col3 = st.columns([1, 2, 1])
     with col2:
@@ -116,11 +122,6 @@ def login_page():
             else:
                 st.error("❌ Invalid credentials. Please try again.")
 
-        st.markdown("""
-        <p style='text-align:center; color:gray; font-size:12px; margin-top:20px;'>
-        Demo: LMS_Admin$321 / BookVerse@Admin
-        </p>
-        """, unsafe_allow_html=True)
 
 
 # ------------------------------
