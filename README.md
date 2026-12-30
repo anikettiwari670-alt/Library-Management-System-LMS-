@@ -9,7 +9,7 @@
 ### 🔐 Admin Login
 - Password-protected admin login interface.
 - Session-based login management.
-- Demo credentials provided for testing.
+- Administrator credentials are supplied through Streamlit secrets or environment variables.
 
 ### 📊 Dashboard
 - Displays key library statistics:
@@ -119,22 +119,22 @@ streamlit run app.py
 
 The application will open in your default web browser.
 
-## 🔑 Demo Login Credentials
+## 🔐 Configure Administrator Credentials
 
-Use the following credentials to access the administrative dashboard:
+Set the following environment variables before starting the application, or add the equivalent keys to `.streamlit/secrets.toml`:
 
-| Field | Credentials |
-|---|---|
-| Username | `LMS_Admin$321` |
-| Password | `BookVerse@Admin` |
+```toml
+lms_username = "your_admin_username"
+lms_password = "your_strong_password"
+```
 
-> **Note:** These are demonstration credentials hardcoded in the application. They should be replaced with a secure authentication mechanism before any real-world deployment.
+The application no longer contains a hard-coded default username or password. Keep secrets out of version control.
 
 ## ⚠️ Current Limitations
 
 - Book records and transaction history are stored in Streamlit session state rather than a persistent database.
 - Application data is not retained across application restarts.
-- Authentication uses hardcoded credentials and is intended for demonstration purposes.
+- Authentication reads credentials from Streamlit secrets or environment variables; it is a simple demo login, not a production identity-management system.
 - The application currently supports a single administrator interface.
 - Book records do not include additional fields such as ISBN, publication year, publisher, or issue dates.
 
